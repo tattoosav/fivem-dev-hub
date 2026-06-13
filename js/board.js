@@ -15,10 +15,11 @@ async function fetchAll() {
     supabase.from('tasks').select('*').order('sort_order'),
     supabase.from('profiles').select('id,display_name,color,initials').eq('status','approved'),
   ]);
-  if (tasksRes.error) { toast(tasksRes.error.message, true); return; }
-  if (memRes.error) { toast(memRes.error.message, true); return; }
+  if (tasksRes.error) { toast(tasksRes.error.message, true); return false; }
+  if (memRes.error) { toast(memRes.error.message, true); return false; }
   state.tasks = tasksRes.data;
   state.members = memRes.data;
+  return true;
 }
 
 function memberById(id) { return state.members.find(m => m.id === id); }
@@ -48,16 +49,17 @@ export async function renderBoard(me) {
       <div id="member-strip"></div>
       <button id="new-task">+ New Task</button>
     </div><div id="columns" class="columns"></div>`;
-  await fetchAll();
-  drawColumns();
   document.getElementById('new-task').onclick = () => openTaskForm(null);
+  if (!(await fetchAll())) return;
+  drawColumns();
 }
 
 function drawColumns() {
   const visible = filterTasksByMember(state.tasks, state.filterMember);
   document.getElementById('columns').innerHTML = COLUMNS.map(([key,label]) => {
-    const cards = visible.filter(t => t.status === key).map(cardHtml).join('');
-    const count = visible.filter(t => t.status === key).length;
+    const col = visible.filter(t => t.status === key);
+    const cards = col.map(cardHtml).join('');
+    const count = col.length;
     return `<div class="column" data-status="${key}">
       <div class="col-head">${label} <span>${count}</span></div>
       <div class="col-body">${cards}</div>
@@ -67,7 +69,7 @@ function drawColumns() {
 }
 
 function wireCards() {
-  document.querySelectorAll('.card').forEach(c => {
+  document.getElementById('columns').querySelectorAll('.card').forEach(c => {
     c.onclick = () => {
       const t = state.tasks.find(x => x.id === c.dataset.id);
       openTaskForm(t);
@@ -76,6 +78,7 @@ function wireCards() {
 }
 
 function openTaskForm(task) {
+  if (document.querySelector('#view-board .modal')) return; // one modal at a time
   const editing = !!task;
   const t = task || { title:'', description:'', priority:'med', tag:'', assignee_id:'', status:'backlog' };
   const root = document.getElementById('view-board');
@@ -103,7 +106,7 @@ function openTaskForm(task) {
   root.appendChild(modal);
   const close = () => modal.remove();
   modal.querySelector('#f-cancel').onclick = close;
-  modal.querySelector('#f-save').onclick = async () => {
+  modal.querySelector('#f-save').onclick = async (e) => {
     const payload = {
       title: modal.querySelector('#f-title').value.trim(),
       description: modal.querySelector('#f-desc').value.trim() || null,
@@ -113,6 +116,7 @@ function openTaskForm(task) {
       status: modal.querySelector('#f-status').value,
     };
     if (!payload.title) return toast('Title is required', true);
+    e.currentTarget.disabled = true;
     let error;
     if (editing) {
       ({ error } = await supabase.from('tasks').update(payload).eq('id', task.id));
@@ -121,12 +125,13 @@ function openTaskForm(task) {
       payload.sort_order = nextSortOrder(state.tasks.filter(x => x.status === payload.status));
       ({ error } = await supabase.from('tasks').insert(payload));
     }
-    if (error) return toast(error.message, true);
+    if (error) { e.currentTarget.disabled = false; return toast(error.message, true); }
     close(); await fetchAll(); drawColumns();
   };
-  if (editing) modal.querySelector('#f-delete').onclick = async () => {
+  if (editing) modal.querySelector('#f-delete').onclick = async (e) => {
+    e.currentTarget.disabled = true;
     const { error } = await supabase.from('tasks').delete().eq('id', task.id);
-    if (error) return toast(error.message, true);
+    if (error) { e.currentTarget.disabled = false; return toast(error.message, true); }
     close(); await fetchAll(); drawColumns();
   };
 }
