@@ -12,3 +12,9 @@ test('initialsFrom: empty/garbage → ?', () => {
   assert.equal(initialsFrom(''), '?');
   assert.equal(initialsFrom(null), '?');
 });
+test('initialsFrom: all-whitespace → ?', () => {
+  assert.equal(initialsFrom('   '), '?');
+});
+test('initialsFrom: single character → that char', () => {
+  assert.equal(initialsFrom('Z'), 'Z');
+});
