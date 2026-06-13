@@ -52,6 +52,7 @@ export async function renderBoard(me) {
   document.getElementById('new-task').onclick = () => openTaskForm(null);
   if (!(await fetchAll())) return;
   drawColumns();
+  drawMemberStrip();
 }
 
 function drawColumns() {
@@ -66,6 +67,7 @@ function drawColumns() {
     </div>`;
   }).join('');
   wireCards();
+  wireDragAndDrop();
 }
 
 function wireCards() {
@@ -73,6 +75,46 @@ function wireCards() {
     c.onclick = () => {
       const t = state.tasks.find(x => x.id === c.dataset.id);
       openTaskForm(t);
+    };
+  });
+}
+
+function wireDragAndDrop() {
+  let draggedId = null;
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('dragstart', () => { draggedId = card.dataset.id; });
+  });
+  document.querySelectorAll('.col-body').forEach(body => {
+    const col = body.parentElement.dataset.status;
+    body.addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drag-over'); });
+    body.addEventListener('dragleave', () => body.classList.remove('drag-over'));
+    body.addEventListener('drop', async e => {
+      e.preventDefault(); body.classList.remove('drag-over');
+      if (!draggedId) return;
+      const task = state.tasks.find(t => t.id === draggedId);
+      if (!task || task.status === col) return;
+      const prevStatus = task.status;
+      task.status = col;                              // optimistic
+      task.sort_order = nextSortOrder(state.tasks.filter(t => t.status === col && t.id !== task.id));
+      drawColumns();
+      const { error } = await supabase.from('tasks')
+        .update({ status: col, sort_order: task.sort_order }).eq('id', task.id);
+      if (error) { task.status = prevStatus; drawColumns(); toast(error.message, true); }
+    });
+  });
+}
+
+function drawMemberStrip() {
+  const strip = document.getElementById('member-strip');
+  strip.innerHTML = state.members.map(m => `
+    <span class="member-chip ${state.filterMember===m.id?'active':''}"
+          data-id="${m.id}" style="border-color:${safeColor(m.color)};color:${safeColor(m.color)}">
+      ● ${escapeHtml(m.display_name)} · ${state.tasks.filter(t=>t.assignee_id===m.id).length}
+    </span>`).join('');
+  strip.querySelectorAll('.member-chip').forEach(chip => {
+    chip.onclick = () => {
+      state.filterMember = state.filterMember === chip.dataset.id ? null : chip.dataset.id;
+      drawMemberStrip(); drawColumns();
     };
   });
 }
