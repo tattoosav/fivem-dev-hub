@@ -1,3 +1,132 @@
-export function renderBoard() {
-  document.getElementById('view-board').innerHTML = '<p>Board coming soon…</p>';
+import { supabase } from './supabase.js';
+import { toast } from './main.js';
+import { nextSortOrder, filterTasksByMember, safeColor } from './util.js';
+
+const COLUMNS = [
+  ['backlog','Backlog'], ['todo','To Do'], ['in_progress','In Progress'],
+  ['testing','Testing'], ['done','Done'],
+];
+const PRIORITY = { high: ['🔴 High','prio-high'], med: ['🟡 Med','prio-med'], low: ['🔵 Low','prio-low'] };
+
+let state = { me: null, tasks: [], members: [], filterMember: null };
+
+async function fetchAll() {
+  const [tasksRes, memRes] = await Promise.all([
+    supabase.from('tasks').select('*').order('sort_order'),
+    supabase.from('profiles').select('id,display_name,color,initials').eq('status','approved'),
+  ]);
+  if (tasksRes.error) { toast(tasksRes.error.message, true); return; }
+  if (memRes.error) { toast(memRes.error.message, true); return; }
+  state.tasks = tasksRes.data;
+  state.members = memRes.data;
+}
+
+function memberById(id) { return state.members.find(m => m.id === id); }
+
+function cardHtml(t) {
+  const m = memberById(t.assignee_id);
+  const [plabel, pclass] = PRIORITY[t.priority] || PRIORITY.med;
+  const stripe = m ? `border-left:4px solid ${safeColor(m.color)}` : '';
+  return `<div class="card" draggable="true" data-id="${t.id}" style="${stripe}">
+    <div class="card-title">${escapeHtml(t.title)}</div>
+    <div class="card-meta">
+      <span class="prio ${pclass}">${plabel}</span>
+      ${t.tag ? `<span class="tag">${escapeHtml(t.tag)}</span>` : ''}
+      ${m ? `<span class="owner" style="color:${safeColor(m.color)}">${escapeHtml(m.display_name)}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function escapeHtml(s) {
+  return (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+export async function renderBoard(me) {
+  state.me = me;
+  const root = document.getElementById('view-board');
+  root.innerHTML = `<div class="board-bar">
+      <div id="member-strip"></div>
+      <button id="new-task">+ New Task</button>
+    </div><div id="columns" class="columns"></div>`;
+  await fetchAll();
+  drawColumns();
+  document.getElementById('new-task').onclick = () => openTaskForm(null);
+}
+
+function drawColumns() {
+  const visible = filterTasksByMember(state.tasks, state.filterMember);
+  document.getElementById('columns').innerHTML = COLUMNS.map(([key,label]) => {
+    const cards = visible.filter(t => t.status === key).map(cardHtml).join('');
+    const count = visible.filter(t => t.status === key).length;
+    return `<div class="column" data-status="${key}">
+      <div class="col-head">${label} <span>${count}</span></div>
+      <div class="col-body">${cards}</div>
+    </div>`;
+  }).join('');
+  wireCards();
+}
+
+function wireCards() {
+  document.querySelectorAll('.card').forEach(c => {
+    c.onclick = () => {
+      const t = state.tasks.find(x => x.id === c.dataset.id);
+      openTaskForm(t);
+    };
+  });
+}
+
+function openTaskForm(task) {
+  const editing = !!task;
+  const t = task || { title:'', description:'', priority:'med', tag:'', assignee_id:'', status:'backlog' };
+  const root = document.getElementById('view-board');
+  const opts = state.members.map(m =>
+    `<option value="${m.id}" ${m.id===t.assignee_id?'selected':''}>${escapeHtml(m.display_name)}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = `<div class="modal-card">
+    <h3>${editing ? 'Edit task' : 'New task'}</h3>
+    <input id="f-title" placeholder="Title" value="${escapeHtml(t.title)}" />
+    <textarea id="f-desc" placeholder="Description">${escapeHtml(t.description||'')}</textarea>
+    <select id="f-prio">
+      <option value="high" ${t.priority==='high'?'selected':''}>High</option>
+      <option value="med" ${t.priority==='med'?'selected':''}>Medium</option>
+      <option value="low" ${t.priority==='low'?'selected':''}>Low</option>
+    </select>
+    <input id="f-tag" placeholder="Tag (optional)" value="${escapeHtml(t.tag||'')}" />
+    <select id="f-assignee"><option value="">Unassigned</option>${opts}</select>
+    <select id="f-status">${COLUMNS.map(([k,l])=>`<option value="${k}" ${t.status===k?'selected':''}>${l}</option>`).join('')}</select>
+    <div class="modal-actions">
+      ${editing ? '<button class="secondary" id="f-delete">Delete</button>' : ''}
+      <button class="secondary" id="f-cancel">Cancel</button>
+      <button id="f-save">Save</button>
+    </div></div>`;
+  root.appendChild(modal);
+  const close = () => modal.remove();
+  modal.querySelector('#f-cancel').onclick = close;
+  modal.querySelector('#f-save').onclick = async () => {
+    const payload = {
+      title: modal.querySelector('#f-title').value.trim(),
+      description: modal.querySelector('#f-desc').value.trim() || null,
+      priority: modal.querySelector('#f-prio').value,
+      tag: modal.querySelector('#f-tag').value.trim() || null,
+      assignee_id: modal.querySelector('#f-assignee').value || null,
+      status: modal.querySelector('#f-status').value,
+    };
+    if (!payload.title) return toast('Title is required', true);
+    let error;
+    if (editing) {
+      ({ error } = await supabase.from('tasks').update(payload).eq('id', task.id));
+    } else {
+      payload.created_by = state.me.id;
+      payload.sort_order = nextSortOrder(state.tasks.filter(x => x.status === payload.status));
+      ({ error } = await supabase.from('tasks').insert(payload));
+    }
+    if (error) return toast(error.message, true);
+    close(); await fetchAll(); drawColumns();
+  };
+  if (editing) modal.querySelector('#f-delete').onclick = async () => {
+    const { error } = await supabase.from('tasks').delete().eq('id', task.id);
+    if (error) return toast(error.message, true);
+    close(); await fetchAll(); drawColumns();
+  };
 }

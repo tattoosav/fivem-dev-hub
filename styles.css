@@ -35,3 +35,30 @@ button.secondary { background: var(--card); color: var(--text); border: 1px soli
 .badge { font-size: 11px; background: var(--card); border: 1px solid var(--border);
   border-radius: 10px; padding: 1px 8px; color: var(--muted); }
 .user-actions { margin-left: auto; display: flex; gap: 6px; }
+
+.board-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+#member-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.board-bar #new-task { margin-left: auto; }
+.columns { display: flex; gap: 10px; align-items: flex-start; }
+.column { flex: 1; min-width: 0; }
+.col-head { display: flex; justify-content: space-between; font-size: 12px;
+  text-transform: uppercase; color: var(--muted); letter-spacing: .04em; padding: 4px; }
+.col-body { min-height: 60px; display: flex; flex-direction: column; gap: 8px; padding: 4px;
+  border-radius: 8px; }
+.col-body.drag-over { background: rgba(110,168,254,.08); outline: 1px dashed var(--accent); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px; cursor: pointer; }
+.card-title { font-weight: 600; margin-bottom: 6px; }
+.card-meta { display: flex; gap: 5px; align-items: center; font-size: 11px; flex-wrap: wrap; }
+.prio { padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.prio-high { background:#5a1e1e; color:#ff8a8a; } .prio-med { background:#4a3a1a; color:#ffc869; }
+.prio-low { background:#1e3a5a; color:#7db8ff; }
+.tag { background:#3a3a3a; padding:1px 6px; border-radius:4px; }
+.owner { margin-left: auto; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex;
+  align-items: center; justify-content: center; }
+.modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; width: 380px; display: flex; flex-direction: column; gap: 10px; }
+.modal-card input, .modal-card textarea, .modal-card select { background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: 8px; color: var(--text); font: inherit; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
