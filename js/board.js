@@ -81,10 +81,11 @@ function wireCards() {
 
 function wireDragAndDrop() {
   let draggedId = null;
-  document.querySelectorAll('.card').forEach(card => {
+  const columns = document.getElementById('columns');
+  columns.querySelectorAll('.card').forEach(card => {
     card.addEventListener('dragstart', () => { draggedId = card.dataset.id; });
   });
-  document.querySelectorAll('.col-body').forEach(body => {
+  columns.querySelectorAll('.col-body').forEach(body => {
     const col = body.parentElement.dataset.status;
     body.addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drag-over'); });
     body.addEventListener('dragleave', () => body.classList.remove('drag-over'));
@@ -94,12 +95,13 @@ function wireDragAndDrop() {
       const task = state.tasks.find(t => t.id === draggedId);
       if (!task || task.status === col) return;
       const prevStatus = task.status;
+      const prevSortOrder = task.sort_order;
       task.status = col;                              // optimistic
       task.sort_order = nextSortOrder(state.tasks.filter(t => t.status === col && t.id !== task.id));
       drawColumns();
       const { error } = await supabase.from('tasks')
         .update({ status: col, sort_order: task.sort_order }).eq('id', task.id);
-      if (error) { task.status = prevStatus; drawColumns(); toast(error.message, true); }
+      if (error) { task.status = prevStatus; task.sort_order = prevSortOrder; drawColumns(); toast(error.message, true); }
     });
   });
 }
