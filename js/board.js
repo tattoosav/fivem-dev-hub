@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js';
 import { toast } from './main.js';
-import { nextSortOrder, filterTasksByMember, safeColor } from './util.js';
+import { nextSortOrder, filterTasksByMember, safeColor, escapeHtml } from './util.js';
 
 const COLUMNS = [
   ['backlog','Backlog'], ['todo','To Do'], ['in_progress','In Progress'],
@@ -36,10 +36,6 @@ function cardHtml(t) {
       ${m ? `<span class="owner" style="color:${safeColor(m.color)}">${escapeHtml(m.display_name)}</span>` : ''}
     </div>
   </div>`;
-}
-
-function escapeHtml(s) {
-  return (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 }
 
 export async function renderBoard(me) {

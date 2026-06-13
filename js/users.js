@@ -1,10 +1,6 @@
 import { supabase } from './supabase.js';
 import { toast } from './main.js';
-import { safeColor } from './util.js';
-
-function esc(s) {
-  return (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-}
+import { safeColor, escapeHtml } from './util.js';
 
 async function loadProfiles() {
   const { data, error } = await supabase
@@ -26,9 +22,9 @@ export async function renderUsers(me) {
   root.querySelector('#users-list').innerHTML = profiles.map(p => `
     <div class="user-row">
       <span class="user-dot" style="background:${safeColor(p.color)}"></span>
-      <strong>${esc(p.display_name)}</strong>
-      <span class="badge">${esc(p.status)}</span>
-      <span class="badge">${esc(p.role)}</span>
+      <strong>${escapeHtml(p.display_name)}</strong>
+      <span class="badge">${escapeHtml(p.status)}</span>
+      <span class="badge">${escapeHtml(p.role)}</span>
       <span class="user-actions">
         ${p.status !== 'approved'
           ? `<button data-act="approve" data-id="${p.id}">Approve</button>` : ''}

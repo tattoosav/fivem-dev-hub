@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialsFrom } from '../js/util.js';
-import { colorFor, validateUrl, nextSortOrder, filterTasksByMember, safeColor } from '../js/util.js';
+import { colorFor, validateUrl, nextSortOrder, filterTasksByMember, safeColor, escapeHtml } from '../js/util.js';
 
 test('initialsFrom: two words → first letters', () => {
   assert.equal(initialsFrom('John Doe'), 'JD');
@@ -47,4 +47,9 @@ test('safeColor: passes hex, rejects css injection', () => {
   assert.equal(safeColor('#fff'), '#fff');
   assert.equal(safeColor('red;background:url(x)'), '#888888');
   assert.equal(safeColor(''), '#888888');
+});
+
+test('escapeHtml: escapes html metacharacters; null → empty', () => {
+  assert.equal(escapeHtml('<b>"x"&y'), '&lt;b&gt;&quot;x&quot;&amp;y');
+  assert.equal(escapeHtml(null), '');
 });

@@ -42,3 +42,8 @@ export function filterTasksByMember(tasks, memberId) {
 export function safeColor(s) {
   return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '#888888';
 }
+
+/** Escape the 4 HTML-significant characters for safe innerHTML interpolation. */
+export function escapeHtml(s) {
+  return (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
