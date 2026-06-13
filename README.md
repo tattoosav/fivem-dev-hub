@@ -6,7 +6,11 @@ task board, and a scripts/resources library. Hosted on GitHub Pages, backed by S
 ## Setup
 
 1. **Create a Supabase project** at https://supabase.com. Copy the Project URL and
-   anon public key (Settings → API).
+   anon public key (Settings → API). Then in **Authentication → Providers → Email**,
+   turn **off** "Confirm email" — this is an invite-by-approval tool, so teammates
+   should hit the pending-approval gate immediately after signing up rather than
+   waiting on a confirmation email. (If you leave it on, users must click the emailed
+   link before the gate appears.)
 2. **Run the schema:** open the SQL Editor, paste `supabase/schema.sql`, run it.
 3. **Add your keys:** edit `js/config.js` and replace the two placeholders.
 4. **Seed the first admin:** sign up once through the app, then in the Supabase SQL

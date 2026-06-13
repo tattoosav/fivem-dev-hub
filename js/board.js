@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js';
 import { toast } from './main.js';
-import { nextSortOrder, filterTasksByMember, safeColor, escapeHtml } from './util.js';
+import { nextSortOrder, filterTasksByMember, colorFor, escapeHtml } from './util.js';
 
 const COLUMNS = [
   ['backlog','Backlog'], ['todo','To Do'], ['in_progress','In Progress'],
@@ -27,13 +27,13 @@ function memberById(id) { return state.members.find(m => m.id === id); }
 function cardHtml(t) {
   const m = memberById(t.assignee_id);
   const [plabel, pclass] = PRIORITY[t.priority] || PRIORITY.med;
-  const stripe = m ? `border-left:4px solid ${safeColor(m.color)}` : '';
+  const stripe = m ? `border-left:4px solid ${colorFor(m.id)}` : '';
   return `<div class="card" draggable="true" data-id="${t.id}" style="${stripe}">
     <div class="card-title">${escapeHtml(t.title)}</div>
     <div class="card-meta">
       <span class="prio ${pclass}">${plabel}</span>
       ${t.tag ? `<span class="tag">${escapeHtml(t.tag)}</span>` : ''}
-      ${m ? `<span class="owner" style="color:${safeColor(m.color)}">${escapeHtml(m.display_name)}</span>` : ''}
+      ${m ? `<span class="owner" style="color:${colorFor(m.id)}">${escapeHtml(m.display_name)}</span>` : ''}
     </div>
   </div>`;
 }
@@ -106,7 +106,7 @@ function drawMemberStrip() {
   const strip = document.getElementById('member-strip');
   strip.innerHTML = state.members.map(m => `
     <span class="member-chip ${state.filterMember===m.id?'active':''}"
-          data-id="${m.id}" style="border-color:${safeColor(m.color)};color:${safeColor(m.color)}">
+          data-id="${m.id}" style="border-color:${colorFor(m.id)};color:${colorFor(m.id)}">
       ● ${escapeHtml(m.display_name)} · ${state.tasks.filter(t=>t.assignee_id===m.id).length}
     </span>`).join('');
   strip.querySelectorAll('.member-chip').forEach(chip => {

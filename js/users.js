@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js';
 import { toast } from './main.js';
-import { safeColor, escapeHtml } from './util.js';
+import { colorFor, escapeHtml } from './util.js';
 
 async function loadProfiles() {
   const { data, error } = await supabase
@@ -21,7 +21,7 @@ export async function renderUsers(me) {
   const profiles = await loadProfiles();
   root.querySelector('#users-list').innerHTML = profiles.map(p => `
     <div class="user-row">
-      <span class="user-dot" style="background:${safeColor(p.color)}"></span>
+      <span class="user-dot" style="background:${colorFor(p.id)}"></span>
       <strong>${escapeHtml(p.display_name)}</strong>
       <span class="badge">${escapeHtml(p.status)}</span>
       <span class="badge">${escapeHtml(p.role)}</span>
@@ -31,8 +31,8 @@ export async function renderUsers(me) {
         ${p.role !== 'admin'
           ? `<button class="secondary" data-act="mkadmin" data-id="${p.id}">Make admin</button>`
           : `<button class="secondary" data-act="mkmember" data-id="${p.id}">Make member</button>`}
-        ${p.id !== me.id
-          ? `<button class="secondary" data-act="reject" data-id="${p.id}">Remove</button>` : ''}
+        ${(p.status === 'approved' && p.id !== me.id)
+          ? `<button class="secondary" data-act="reject" data-id="${p.id}">Revoke</button>` : ''}
       </span>
     </div>`).join('');
 
