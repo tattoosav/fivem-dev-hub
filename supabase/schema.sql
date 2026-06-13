@@ -97,15 +97,18 @@ create policy profiles_admin_update on public.profiles for update
 
 -- tasks: approved users read; insert as self; assignee or admin update; admin delete
 create policy tasks_read on public.tasks for select using (public.is_approved());
-create policy tasks_insert on public.tasks for insert with check (public.is_approved());
+create policy tasks_insert on public.tasks for insert
+  with check (public.is_approved() and created_by = auth.uid());
 create policy tasks_update on public.tasks for update
-  using (public.is_approved() and (assignee_id = auth.uid() or created_by = auth.uid() or public.is_admin()));
+  using (public.is_approved() and (assignee_id = auth.uid() or created_by = auth.uid() or public.is_admin()))
+  with check (public.is_approved());
 create policy tasks_delete on public.tasks for delete
   using (created_by = auth.uid() or public.is_admin());
 
 -- script_refs: approved read/insert; creator or admin update/delete
 create policy refs_read on public.script_refs for select using (public.is_approved());
-create policy refs_insert on public.script_refs for insert with check (public.is_approved());
+create policy refs_insert on public.script_refs for insert
+  with check (public.is_approved() and created_by = auth.uid());
 create policy refs_update on public.script_refs for update
   using (created_by = auth.uid() or public.is_admin());
 create policy refs_delete on public.script_refs for delete
@@ -113,7 +116,8 @@ create policy refs_delete on public.script_refs for delete
 
 -- script_ideas: same pattern
 create policy ideas_read on public.script_ideas for select using (public.is_approved());
-create policy ideas_insert on public.script_ideas for insert with check (public.is_approved());
+create policy ideas_insert on public.script_ideas for insert
+  with check (public.is_approved() and created_by = auth.uid());
 create policy ideas_update on public.script_ideas for update
   using (created_by = auth.uid() or public.is_admin());
 create policy ideas_delete on public.script_ideas for delete
