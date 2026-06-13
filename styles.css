@@ -1,0 +1,12 @@
+:root {
+  --bg: #1a1a1a; --card: #262626; --border: #333;
+  --accent: #6ea8fe; --text: #e8e8e8; --muted: #999;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.5 system-ui, sans-serif; }
+.view { padding: 16px; }
+[hidden] { display: none !important; }
+.toast { position: fixed; bottom: 16px; right: 16px; background: var(--card);
+  border: 1px solid var(--border); padding: 10px 14px; border-radius: 8px; }
+.toast.error { border-color: #b3424a; }
