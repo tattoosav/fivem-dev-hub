@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { toast } from './main.js';
+import { safeColor } from './util.js';
 
 function esc(s) {
   return (s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -24,7 +25,7 @@ export async function renderUsers(me) {
   const profiles = await loadProfiles();
   root.querySelector('#users-list').innerHTML = profiles.map(p => `
     <div class="user-row">
-      <span class="user-dot" style="background:${esc(p.color)}"></span>
+      <span class="user-dot" style="background:${safeColor(p.color)}"></span>
       <strong>${esc(p.display_name)}</strong>
       <span class="badge">${esc(p.status)}</span>
       <span class="badge">${esc(p.role)}</span>
@@ -47,7 +48,7 @@ export async function renderUsers(me) {
       if (act === 'mkadmin')  ok = await patch(id, { role: 'admin' });
       if (act === 'mkmember') ok = await patch(id, { role: 'member' });
       if (act === 'reject')   ok = await patch(id, { status: 'pending' });
-      if (ok) { toast('Updated.'); renderUsers(me); }
+      if (ok) { toast('Updated.'); await renderUsers(me); }
     };
   });
 }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialsFrom } from '../js/util.js';
-import { colorFor, validateUrl, nextSortOrder, filterTasksByMember } from '../js/util.js';
+import { colorFor, validateUrl, nextSortOrder, filterTasksByMember, safeColor } from '../js/util.js';
 
 test('initialsFrom: two words → first letters', () => {
   assert.equal(initialsFrom('John Doe'), 'JD');
@@ -40,4 +40,11 @@ test('filterTasksByMember: null shows all; id filters', () => {
   const tasks = [{ assignee_id: 'a' }, { assignee_id: 'b' }];
   assert.equal(filterTasksByMember(tasks, null).length, 2);
   assert.equal(filterTasksByMember(tasks, 'a').length, 1);
+});
+
+test('safeColor: passes hex, rejects css injection', () => {
+  assert.equal(safeColor('#7c5cff'), '#7c5cff');
+  assert.equal(safeColor('#fff'), '#fff');
+  assert.equal(safeColor('red;background:url(x)'), '#888888');
+  assert.equal(safeColor(''), '#888888');
 });

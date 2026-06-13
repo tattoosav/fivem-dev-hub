@@ -37,3 +37,8 @@ export function filterTasksByMember(tasks, memberId) {
   if (!memberId) return tasks.slice();
   return tasks.filter(t => t.assignee_id === memberId);
 }
+
+/** Return a CSS-safe hex color, or a neutral fallback for anything else. */
+export function safeColor(s) {
+  return /^#[0-9a-f]{3,8}$/i.test(s) ? s : '#888888';
+}
