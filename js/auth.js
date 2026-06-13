@@ -28,6 +28,6 @@ export async function getMyProfile() {
   if (!user) return null;
   const { data, error } = await supabase
     .from('profiles').select('*').eq('id', user.id).single();
-  if (error) return null;
+  if (error) { console.error('getMyProfile query failed:', error); return null; }
   return data;
 }

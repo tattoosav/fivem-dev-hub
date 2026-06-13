@@ -6,12 +6,14 @@ import { renderUsers } from './users.js';
 const views = ['auth','gate','board','scripts','users'];
 function show(view) {
   views.forEach(v => document.getElementById('view-' + v).hidden = (v !== view));
-  document.getElementById('topnav').hidden = ['auth','gate'].includes(view) ? true : false;
+  document.getElementById('topnav').hidden = ['auth','gate'].includes(view);
 }
+let toastTimer;
 export function toast(msg, isError = false) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.toggle('error', isError); el.hidden = false;
-  setTimeout(() => { el.hidden = true; }, 3500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 3500);
 }
 
 function renderAuth() {
@@ -53,7 +55,9 @@ function renderGate() {
 }
 
 async function boot() {
-  const profile = await getMyProfile();
+  let profile;
+  try { profile = await getMyProfile(); }
+  catch (e) { toast('Could not reach the server. Refresh to try again.', true); return; }
   if (!profile) { renderAuth(); show('auth'); return; }
   if (profile.status !== 'approved') { renderGate(); show('gate'); return; }
 
