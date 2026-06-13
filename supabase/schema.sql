@@ -122,3 +122,21 @@ create policy ideas_update on public.script_ideas for update
   using (created_by = auth.uid() or public.is_admin());
 create policy ideas_delete on public.script_ideas for delete
   using (created_by = auth.uid() or public.is_admin());
+
+-- ============ atomic promote: idea -> backlog task (idempotent) ============
+create or replace function public.promote_idea(p_idea_id uuid, p_title text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_approved() then
+    raise exception 'not authorized';
+  end if;
+  -- flip the idea first; if it is not still open, do nothing (idempotent / no duplicate task)
+  update public.script_ideas set status = 'promoted'
+    where id = p_idea_id and status = 'open';
+  if not found then
+    return;
+  end if;
+  insert into public.tasks (title, status, priority, created_by, sort_order)
+  values (p_title, 'backlog', 'med', auth.uid(),
+          coalesce((select max(sort_order) from public.tasks where status = 'backlog'), 0) + 1000);
+end; $$;

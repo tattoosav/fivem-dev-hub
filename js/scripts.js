@@ -41,7 +41,7 @@ async function drawRefs() {
   if (error) { toast(error.message, true); return; }
   const q = (document.getElementById('r-filter')?.value || '').toLowerCase();
   const rows = data.filter(r =>
-    !q || (r.name+r.category).toLowerCase().includes(q));
+    !q || (r.name + (r.category ?? '')).toLowerCase().includes(q));
   document.getElementById('refs-list').innerHTML = rows.map(r => `
     <div class="list-row">
       <div><strong>${escapeHtml(r.name)}</strong>
@@ -63,9 +63,12 @@ async function addRef() {
   const url = v('r-url');
   if (!v('r-name')) return toast('Name required', true);
   if (!validateUrl(url)) return toast('URL must start with http(s):// or be blank', true);
+  const btn = document.getElementById('r-add');
+  btn.disabled = true;
   const { error } = await supabase.from('script_refs').insert({
     name: v('r-name'), url: url||null, category: v('r-cat')||null,
     notes: v('r-notes')||null, created_by: me.id });
+  btn.disabled = false;
   if (error) return toast(error.message, true);
   ['r-name','r-url','r-cat','r-notes'].forEach(i => document.getElementById(i).value='');
   drawRefs();
@@ -77,7 +80,7 @@ async function drawIdeas() {
   if (error) { toast(error.message, true); return; }
   document.getElementById('ideas-list').innerHTML = data.map(i => `
     <div class="list-row">
-      <div><span class="badge">${i.kind}</span> ${escapeHtml(i.text)}</div>
+      <div><span class="badge">${escapeHtml(i.kind)}</span> ${escapeHtml(i.text)}</div>
       <span class="list-actions">
         <button data-promote="${i.id}" data-text="${escapeHtml(i.text)}">Promote to task</button>
         ${(i.created_by===me.id||me.role==='admin')
@@ -96,18 +99,18 @@ async function addIdea() {
   const text = document.getElementById('w-text').value.trim();
   const kind = document.getElementById('w-kind').value;
   if (!text) return toast('Enter an idea', true);
+  const btn = document.getElementById('w-add');
+  btn.disabled = true;
   const { error } = await supabase.from('script_ideas').insert({ text, kind, created_by: me.id });
+  btn.disabled = false;
   if (error) return toast(error.message, true);
   document.getElementById('w-text').value='';
   drawIdeas();
 }
 
 async function promote(id, text) {
-  const { error: e1 } = await supabase.from('tasks').insert({
-    title: text, status: 'backlog', priority: 'med', created_by: me.id, sort_order: 1000 });
-  if (e1) return toast(e1.message, true);
-  const { error: e2 } = await supabase.from('script_ideas').update({ status: 'promoted' }).eq('id', id);
-  if (e2) return toast(e2.message, true);
+  const { error } = await supabase.rpc('promote_idea', { p_idea_id: id, p_title: text });
+  if (error) return toast(error.message, true);
   toast('Promoted to a Backlog task.');
   drawIdeas();
 }
