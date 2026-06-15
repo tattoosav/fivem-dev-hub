@@ -18,6 +18,7 @@ create table public.tasks (
     check (status in ('backlog','todo','in_progress','testing','done')),
   priority text not null default 'med' check (priority in ('high','med','low')),
   tag text,
+  due_date date,
   assignee_id uuid references public.profiles(id) on delete set null,
   sort_order numeric not null default 1000,
   created_by uuid references public.profiles(id) on delete set null,

@@ -65,6 +65,13 @@ button.secondary { background: var(--card); color: var(--text); border: 1px soli
   border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .card-assignee:hover { border-color: var(--accent); }
 .card-assignee option { color: var(--text); background: var(--card); font-weight: 400; }
+.avatar { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+.avatar-none { background: #3a3a3a; color: var(--muted); text-shadow: none; }
+.avatar-sm { width: 16px; height: 16px; font-size: 9px; }
+.due { background: #2a2a2a; color: var(--muted); padding: 1px 6px; border-radius: 4px; }
+.due.overdue { background: #5a1e1e; color: #ff8a8a; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex;
   align-items: center; justify-content: center; }
 .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -72,9 +79,17 @@ button.secondary { background: var(--card); color: var(--text); border: 1px soli
 .modal-card input, .modal-card textarea, .modal-card select { background: var(--bg);
   border: 1px solid var(--border); border-radius: 6px; padding: 8px; color: var(--text); font: inherit; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.member-chip { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-  padding: 3px 10px; font-size: 11px; cursor: pointer; }
+.member-chip { display: inline-flex; align-items: center; gap: 5px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 3px 10px 3px 4px; font-size: 11px; cursor: pointer; }
 .member-chip.active { filter: brightness(1.3); box-shadow: 0 0 0 1px currentColor inset; }
+.member-chip.chip-drop { background: rgba(110,168,254,.18); box-shadow: 0 0 0 2px var(--accent) inset; }
+#my-tasks.filter-btn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 14px; padding: 4px 12px; font-size: 12px; }
+#my-tasks.filter-btn.active { background: var(--accent); color: #08111f; border-color: var(--accent); }
+.f-label { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12px; color: var(--muted); }
+.f-label input { flex: 1; max-width: 180px; }
 
 .scripts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .add-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
