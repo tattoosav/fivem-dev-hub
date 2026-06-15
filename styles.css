@@ -47,14 +47,24 @@ button.secondary { background: var(--card); color: var(--text); border: 1px soli
   border-radius: 8px; }
 .col-body.drag-over { background: rgba(110,168,254,.08); outline: 1px dashed var(--accent); }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-  padding: 9px; cursor: pointer; }
-.card-title { font-weight: 600; margin-bottom: 6px; }
+  padding: 10px; cursor: pointer;
+  transition: border-color .12s ease, box-shadow .12s ease, transform .12s ease; }
+.card:hover { border-color: var(--accent); box-shadow: 0 3px 12px rgba(0,0,0,.3); transform: translateY(-1px); }
+.card-title { font-weight: 600; margin-bottom: 5px; line-height: 1.35; }
+.card-desc { font-size: 12px; color: var(--muted); margin-bottom: 7px; white-space: pre-wrap;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .card-meta { display: flex; gap: 5px; align-items: center; font-size: 11px; flex-wrap: wrap; }
 .prio { padding: 1px 6px; border-radius: 4px; font-weight: 600; }
 .prio-high { background:#5a1e1e; color:#ff8a8a; } .prio-med { background:#4a3a1a; color:#ffc869; }
 .prio-low { background:#1e3a5a; color:#7db8ff; }
 .tag { background:#3a3a3a; padding:1px 6px; border-radius:4px; }
-.owner { margin-left: auto; }
+.card-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--border); }
+.card-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.card-assignee { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.card-assignee:hover { border-color: var(--accent); }
+.card-assignee option { color: var(--text); background: var(--card); font-weight: 400; }
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex;
   align-items: center; justify-content: center; }
 .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;

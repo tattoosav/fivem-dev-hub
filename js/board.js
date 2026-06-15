@@ -27,13 +27,19 @@ function memberById(id) { return state.members.find(m => m.id === id); }
 function cardHtml(t) {
   const m = memberById(t.assignee_id);
   const [plabel, pclass] = PRIORITY[t.priority] || PRIORITY.med;
-  const stripe = m ? `border-left:4px solid ${colorFor(m.id)}` : '';
-  return `<div class="card" draggable="true" data-id="${t.id}" style="${stripe}">
+  const accent = m ? colorFor(m.id) : '#555';
+  const opts = `<option value="">+ Assign…</option>` + state.members.map(mm =>
+    `<option value="${mm.id}" ${mm.id === t.assignee_id ? 'selected' : ''}>${escapeHtml(mm.display_name)}</option>`).join('');
+  return `<div class="card" draggable="true" data-id="${t.id}" style="border-left:4px solid ${m ? accent : 'transparent'}">
     <div class="card-title">${escapeHtml(t.title)}</div>
+    ${t.description ? `<div class="card-desc">${escapeHtml(t.description)}</div>` : ''}
     <div class="card-meta">
       <span class="prio ${pclass}">${plabel}</span>
       ${t.tag ? `<span class="tag">${escapeHtml(t.tag)}</span>` : ''}
-      ${m ? `<span class="owner" style="color:${colorFor(m.id)}">${escapeHtml(m.display_name)}</span>` : ''}
+    </div>
+    <div class="card-foot">
+      <span class="card-dot" style="background:${accent}"></span>
+      <select class="card-assignee" data-id="${t.id}" title="Assign to" style="color:${m ? accent : 'var(--muted)'}">${opts}</select>
     </div>
   </div>`;
 }
@@ -64,6 +70,7 @@ function drawColumns() {
   }).join('');
   wireCards();
   wireDragAndDrop();
+  wireAssignSelects();
 }
 
 function wireCards() {
@@ -71,6 +78,25 @@ function wireCards() {
     c.onclick = () => {
       const t = state.tasks.find(x => x.id === c.dataset.id);
       openTaskForm(t);
+    };
+  });
+}
+
+function wireAssignSelects() {
+  document.getElementById('columns').querySelectorAll('.card-assignee').forEach(sel => {
+    sel.onclick = e => e.stopPropagation();      // don't open the edit modal
+    sel.onmousedown = e => e.stopPropagation();  // don't start a card drag
+    sel.onchange = async () => {
+      const id = sel.dataset.id;
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      const prev = task.assignee_id;
+      const next = sel.value || null;
+      if (next === prev) return;
+      task.assignee_id = next;                    // optimistic
+      drawColumns(); drawMemberStrip();
+      const { error } = await supabase.from('tasks').update({ assignee_id: next }).eq('id', id);
+      if (error) { task.assignee_id = prev; drawColumns(); drawMemberStrip(); toast(error.message, true); }
     };
   });
 }
