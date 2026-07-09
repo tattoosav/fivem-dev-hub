@@ -1,9 +1,10 @@
 import { signUp, signIn, signOut, getMyProfile } from './auth.js';
+import { renderDashboard } from './dashboard.js';
 import { renderBoard } from './board.js';
 import { renderScripts } from './scripts.js';
 import { renderUsers } from './users.js';
 
-const views = ['auth','gate','board','scripts','users'];
+const views = ['auth','gate','dashboard','board','scripts','users'];
 function show(view) {
   views.forEach(v => document.getElementById('view-' + v).hidden = (v !== view));
   document.getElementById('topnav').hidden = ['auth','gate'].includes(view);
@@ -72,14 +73,15 @@ async function boot() {
       btn.classList.add('active');
       const v = btn.dataset.view;
       show(v);
+      if (v === 'dashboard') renderDashboard(profile);
       if (v === 'board') renderBoard(profile);
       if (v === 'scripts') renderScripts(profile);
       if (v === 'users') renderUsers(profile);
     };
   });
 
-  show('board');
-  renderBoard(profile);
+  show('dashboard');
+  renderDashboard(profile);
 }
 
 boot();

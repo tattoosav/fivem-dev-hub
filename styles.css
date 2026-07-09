@@ -104,3 +104,25 @@ button.secondary { background: var(--card); color: var(--text); border: 1px soli
 .list-actions { margin-left: auto; display: flex; gap: 6px; }
 @media (max-width: 720px) { .scripts-grid { grid-template-columns: 1fr; }
   .columns { overflow-x: auto; } }
+
+/* ---- Dashboard ---- */
+.dash-h { margin: 0 0 14px; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+.tile { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile-n { font-size: 26px; font-weight: 700; line-height: 1; }
+.tile-l { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.tile-alert { border-color: #b3424a; }
+.tile-alert .tile-n { color: #ff8a8a; }
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.panel h3 { margin: 0 0 12px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 10px; margin: 7px 0; font-size: 12px; }
+.bar-label { display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { height: 10px; background: rgba(255,255,255,.06); border-radius: 5px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 5px; min-width: 2px; transition: width .3s ease; }
+.bar-val { font-variant-numeric: tabular-nums; color: var(--text); }
+.due-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.due-row:last-child { border-bottom: none; }
+.due-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge-alert { background: #5a1e1e; color: #ff8a8a; font-size: 11px; font-weight: 600; border-radius: 10px; padding: 1px 8px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } .dash-grid { grid-template-columns: 1fr; } }
